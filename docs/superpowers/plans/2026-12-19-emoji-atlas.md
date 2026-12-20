@@ -93,4 +93,4 @@ canvas, pngjs as a build-only dev dependency.
 - [x] `npm test` green.
 - [x] Run server, browser E2E for sample + upload + copy + export.
 - [x] Capture screenshot and save evidence.
-- [ ] Commit, push branch to `origin`, report the fork URL.
+- [x] Commit, push branch to `origin`, report the fork URL.
