@@ -1,0 +1,7 @@
+node_modules/
+.npm-cache/
+noto-emoji/
+artifacts/
+test-results/
+*.log
+.DS_Store

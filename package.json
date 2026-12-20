@@ -1,0 +1,18 @@
+{
+  "name": "emoji-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local 8×8 image-to-emoji color matcher built on an MIT-licensed emoji mosaic fork.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/run-tests.mjs",
+    "build:atlas": "node scripts/build-atlas.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0"
+  }
+}

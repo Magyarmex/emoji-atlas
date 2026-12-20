@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emoji Atlas — 8×8 image to emoji proof</title>
+    <meta
+      name="description"
+      content="Turn any image into a real 8×8 grid of Unicode emoji, matched cell by cell against a 64-pixel color atlas of every RGI emoji."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23f0b429'/%3E%3Cg fill='%23151515'%3E%3Crect x='2' y='2' width='1' height='2'/%3E%3Crect x='5' y='2' width='1' height='2'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='6' y='5' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='5' y='6' width='1' height='1'/%3E%3Crect x='3' y='7' width='2' height='1'/%3E%3C/g%3E%3Cg fill='%23c62b5a'%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='7' y='4' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">Skip to workspace</a>
+
+    <header class="masthead">
+      <div class="brand">
+        <svg
+          class="brand-mark"
+          viewBox="0 0 8 8"
+          shape-rendering="crispEdges"
+          role="img"
+          aria-label="Pixel smiley mark"
+        >
+          <rect width="8" height="8" fill="#f0b429" />
+          <g fill="#151515">
+            <rect x="2" y="2" width="1" height="2" />
+            <rect x="5" y="2" width="1" height="2" />
+            <rect x="1" y="5" width="1" height="1" />
+            <rect x="6" y="5" width="1" height="1" />
+            <rect x="2" y="6" width="1" height="1" />
+            <rect x="5" y="6" width="1" height="1" />
+            <rect x="3" y="7" width="2" height="1" />
+          </g>
+          <g fill="#c62b5a">
+            <rect x="0" y="4" width="1" height="1" />
+            <rect x="7" y="4" width="1" height="1" />
+          </g>
+        </svg>
+        <div class="brand-copy">
+          <h1>Emoji Atlas</h1>
+          <p>An 8 × 8 color proof of any image, rendered in Unicode emoji.</p>
+        </div>
+      </div>
+      <div class="masthead-meta" aria-label="Atlas summary">
+        <div class="color-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="meta-lines">
+          <span id="atlasCount">Loading atlas…</span>
+          <span>CIEDE2000 · CIELAB · local only</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace">
+      <aside class="rail" aria-label="Image controls">
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2>Source</h2>
+            <span class="data" id="fileMeta">no image</span>
+          </div>
+          <div class="dropzone" id="dropzone">
+            <input
+              type="file"
+              id="fileInput"
+              class="visually-hidden"
+              accept="image/*"
+              tabindex="-1"
+            />
+            <p class="dropzone-title">Drop an image here</p>
+            <p class="dropzone-copy">
+              PNG, JPEG, WebP, GIF, and anything else your browser can decode.
+            </p>
+            <div class="dropzone-actions">
+              <button type="button" class="button button-primary" id="chooseBtn">
+                Choose image
+              </button>
+              <button type="button" class="button button-quiet" id="sampleBtn">
+                Use sample
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="rail-section">
+          <div class="section-heading">
+            <h2>Fit</h2>
+            <span class="data">square</span>
+          </div>
+          <div class="field">
+            <label for="cropMode">Crop mode</label>
+            <select id="cropMode">
+              <option value="cover" selected>Fill square (cover)</option>
+              <option value="contain">Fit inside (contain)</option>
+              <option value="stretch">Stretch to square</option>
+            </select>
+            <p class="field-hint" id="cropHint">
+              Center-crops the long side. Transparent areas use the background color.
+            </p>
+          </div>
+          <div class="field">
+            <label for="bgColor">Background</label>
+            <div class="color-field">
+              <input type="color" id="bgColor" value="#ffffff" />
+              <span class="data" id="bgValue">#FFFFFF</span>
+            </div>
+            <p class="field-hint">
+              Transparent pixels are composited onto this color before sampling.
+            </p>
+          </div>
+          <button type="button" class="button button-quiet button-full" id="rematchBtn">
+            Re-match image
+          </button>
+        </section>
+
+        <section class="rail-section method">
+          <div class="section-heading">
+            <h2>Method</h2>
+            <span class="data">64 cells</span>
+          </div>
+          <p>
+            The image is reduced to an 8 × 8 grid. Each cell is compared with all
+            <strong id="methodCandidates">3,963</strong> fully-qualified RGI emoji's 64-pixel color
+            maps in CIELAB. The closest CIEDE2000 score wins; ties break by codepoint.
+          </p>
+          <p class="method-note">
+            Images are decoded and matched in this browser. Nothing is uploaded.
+          </p>
+        </section>
+      </aside>
+
+      <section class="proof-column" aria-label="Emoji proof">
+        <div class="proof-frame" id="proofFrame">
+          <span class="crop-mark crop-tl" aria-hidden="true"></span>
+          <span class="crop-mark crop-tr" aria-hidden="true"></span>
+          <span class="crop-mark crop-bl" aria-hidden="true"></span>
+          <span class="crop-mark crop-br" aria-hidden="true"></span>
+
+          <div class="proof-top">
+            <div>
+              <h2>Proof</h2>
+              <p class="proof-meta" id="proofMeta">Waiting for an image.</p>
+            </div>
+            <div class="status-wrap">
+              <span class="status-dot is-loading" id="statusDot" aria-hidden="true"></span>
+              <span id="status" role="status" aria-live="polite">Loading atlas…</span>
+            </div>
+          </div>
+          <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+
+          <div class="proof-grid">
+            <figure class="proof-panel">
+              <figcaption>
+                <span>Source</span>
+                <span class="data" id="sourceMeta">—</span>
+              </figcaption>
+              <div class="stage source-stage">
+                <canvas
+                  id="sourceCanvas"
+                  width="512"
+                  height="512"
+                  aria-label="Processed source image"
+                ></canvas>
+                <div class="stage-empty" id="sourceEmpty">
+                  Your image will appear here.
+                </div>
+              </div>
+            </figure>
+
+            <figure class="proof-panel">
+              <figcaption>
+                <span>Emoji grid</span>
+                <span class="data">8 × 8</span>
+              </figcaption>
+              <div class="stage emoji-stage" id="emojiStage" aria-busy="false">
+                <div
+                  class="emoji-grid"
+                  id="emojiGrid"
+                  role="img"
+                  aria-label="8 by 8 emoji grid"
+                ></div>
+                <div class="stage-empty" id="emojiEmpty">
+                  Waiting for the atlas.
+                </div>
+              </div>
+            </figure>
+          </div>
+
+          <div class="proof-foot">
+            <div class="cells-block">
+              <div class="mini-heading">
+                <span>Reduced to 64 cells</span>
+                <span class="data" id="cellMeta">—</span>
+              </div>
+              <div class="cell-grid" id="cellGrid" aria-label="8 by 8 reduced color cells"></div>
+            </div>
+            <div class="method-block">
+              <div class="mini-heading">
+                <span>Match</span>
+                <span class="data">CIEDE2000</span>
+              </div>
+              <p>
+                Every cell is scored against each RGI emoji's full 64-pixel map.
+                Lower is closer.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <section class="output-panel" aria-labelledby="outputTitle">
+          <div class="output-head">
+            <div>
+              <h2 id="outputTitle">Copyable grid</h2>
+              <p class="output-note">
+                Exactly 8 lines × 8 emoji. Copy it as text, or export it.
+              </p>
+            </div>
+            <div class="output-actions">
+              <button type="button" class="button button-primary" id="copyBtn" disabled>
+                Copy grid
+              </button>
+              <button type="button" class="button button-quiet" id="downloadTxtBtn" disabled>
+                Download .txt
+              </button>
+              <button type="button" class="button button-quiet" id="downloadPngBtn" disabled>
+                Download .png
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="outputText"
+            readonly
+            spellcheck="false"
+            aria-label="Copyable 8 by 8 emoji grid"
+            placeholder="The matched emoji grid will appear here."
+          ></textarea>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Built on
+        <a href="https://github.com/lordofsunshine/emojimakergenerator" rel="noreferrer">
+          Emoji Maker Generator
+        </a>
+        (MIT) · Color maps from
+        <a href="https://github.com/googlefonts/noto-emoji" rel="noreferrer">
+          Noto Color Emoji
+        </a>
+        · <a href="/licenses.html">Licenses</a>
+      </p>
+      <p class="footer-small">
+        Fork:
+        <a href="https://github.com/Magyarmex/emoji-atlas" rel="noreferrer">
+          Magyarmex/emoji-atlas
+        </a>
+        · Runs locally on 127.0.0.1
+      </p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <noscript>
+      <p class="noscript">Emoji Atlas needs JavaScript to decode images and match colors.</p>
+    </noscript>
+  </body>
+</html>
