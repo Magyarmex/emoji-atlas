@@ -40,6 +40,14 @@
         relicensed by this project. See
         <code>third_party/noto-emoji/NOTICE.md</code> for details.
       </p>
+      <p>
+        The proof UI and PNG export bundle Noto Color Emoji from the same
+        repository at <code>public/fonts/NotoColorEmoji.ttf</code>. That font
+        is licensed under the SIL Open Font License 1.1; the copied license is
+        <code>third_party/noto-emoji/FONT-LICENSE</code>. Bundling it keeps the
+        proof, the copyable grid, and the export visually consistent with the
+        atlas artwork.
+      </p>
 
       <h2>Unicode emoji sequence data</h2>
       <p>
@@ -51,8 +59,9 @@
       <h2>Runtime dependencies</h2>
       <p>
         The running app uses no third-party JavaScript libraries. The atlas
-        build uses <code>pngjs</code> as a development-only dependency under its
-        own license.
+        build uses <code>pngjs</code> and the browser verification uses
+        <code>playwright-core</code>; both are development-only dependencies
+        under their own licenses.
       </p>
 
       <p class="license-back"><a href="/">← Back to Emoji Atlas</a></p>
